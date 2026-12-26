@@ -1,0 +1,12 @@
+{
+  "name": "siteguard-public",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Free real-time TLS, Security Headers, Dead-Link & AI Search (GEO) Audit + White-Label Client PDF Reports for Web Agencies.",
+  "scripts": {
+    "dev": "node local_dev.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

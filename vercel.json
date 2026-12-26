@@ -1,0 +1,11 @@
+{
+  "rewrites": [
+    { "source": "/api/scan", "destination": "/api/scan" },
+    { "source": "/(.*)", "destination": "/public/$1" }
+  ],
+  "functions": {
+    "api/scan.js": {
+      "maxDuration": 25
+    }
+  }
+}
