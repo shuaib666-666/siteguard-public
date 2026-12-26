@@ -72,10 +72,33 @@
   }
   .pro-box strong { display: block; font-size: 13.5px; color: var(--ink); }
   .pro-box p { font-size: 12px; color: var(--ink-2); margin-top: 5px; line-height: 1.5; }
-  .pro-box a {
+  .pro-box a, .pro-box button {
     margin-top: 10px; display: inline-flex; width: 100%; justify-content: center;
     background: var(--teal); color: #06211E; font-weight: 700; font-size: 12.5px;
-    padding: 7px 10px; border-radius: 999px; text-decoration: none;
+    padding: 8px 10px; border-radius: 999px; text-decoration: none; border: none; cursor: pointer; font-family: inherit;
+  }
+
+  /* Early Access Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(6, 9, 13, 0.72);
+    backdrop-filter: blur(10px);
+    display: none; place-items: center; padding: 20px;
+  }
+  .modal-backdrop.open { display: grid; }
+  .modal-card {
+    width: 100%; max-width: 440px; padding: 26px 28px;
+    background: #12171C; border: 1px solid var(--border-bright);
+    border-radius: 20px; box-shadow: 0 28px 64px rgba(0,0,0,0.55);
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .modal-close { border: none; background: transparent; color: var(--ink-3); font-size: 20px; cursor: pointer; padding: 4px 8px; }
+  .modal-close:hover { color: var(--ink); }
+  .modal-field { margin-top: 14px; }
+  .modal-ok {
+    margin-top: 14px; padding: 12px 14px; border-radius: 12px;
+    background: var(--teal-dim); border: 1px solid var(--teal-border);
+    color: var(--teal); font-size: 13.5px; display: none;
   }
 
   .main { flex: 1; min-width: 0; position: relative; z-index: 1; padding: 24px 36px 72px; max-width: 1220px; }
@@ -209,7 +232,7 @@
     <div class="pro-box">
       <strong>Agency Pro · $29/mo</strong>
       <p>Monitor 50+ client sites automatically with scheduled monthly white-label PDFs &amp; SSL expiry alerts.</p>
-      <a href="mailto:shuaibwdnm666@gmail.com?subject=SiteGuard%20Pro%20Early%20Access%20(%2429%2Fmo)&body=Hi%2C%20I%20run%20a%20web%20studio%20and%20want%20early%20access%20to%20SiteGuard%20Pro%20automated%20white-label%20reports." target="_blank">Claim Early Access</a>
+      <button type="button" id="btnOpenProModal">Claim Early Access</button>
     </div>
   </aside>
 
@@ -274,6 +297,40 @@ https://linear.app</textarea>
 
     <section id="timeline" class="timeline"></section>
   </main>
+
+  <!-- Netlify Forms Lead Capture Modal (Static HTML for build-time detection) -->
+  <div id="proModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong style="font-size:18px;">SiteGuard Agency Pro · $29/mo</strong>
+        <button type="button" class="modal-close" id="btnCloseProModal" aria-label="Close">&times;</button>
+      </div>
+      <p style="font-size:13.5px;color:var(--ink-2);line-height:1.55;">Automate monthly white-label PDF health reports, SSL expiry alerts, and dead-link checks across up to 50 client domains. Founding agencies lock in $29/mo.</p>
+      <form id="proForm" name="siteguard-pro-leads" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+        <input type="hidden" name="form-name" value="siteguard-pro-leads" />
+        <p hidden><label>Don't fill this out: <input name="bot-field" /></label></p>
+        <div class="modal-field">
+          <label class="field-label" for="leadEmail">Work Email *</label>
+          <input id="leadEmail" name="email" type="email" required class="dark-input" placeholder="you@yourstudio.com" />
+        </div>
+        <div class="modal-field">
+          <label class="field-label" for="leadAgency">Agency / Studio Name</label>
+          <input id="leadAgency" name="agency" type="text" class="dark-input" placeholder="Northstar Web Studio" />
+        </div>
+        <div class="modal-field">
+          <label class="field-label" for="leadSites">Client Sites Managed</label>
+          <select id="leadSites" name="client_sites" class="dark-input">
+            <option value="1-10">1 – 10 client sites</option>
+            <option value="11-30" selected>11 – 30 client sites</option>
+            <option value="31-100">31 – 100 client sites</option>
+            <option value="100+">100+ client sites</option>
+          </select>
+        </div>
+        <button id="btnSubmitLead" type="submit" class="btn btn-teal" style="width:100%;justify-content:center;padding:10px 16px;margin-top:18px;">Request Pro Access &amp; Free 10-Site Batch</button>
+        <div id="proOkMsg" class="modal-ok">Received! We'll send your Pro invite and complimentary 10-site white-label batch within 12 hours.</div>
+      </form>
+    </div>
+  </div>
 
   <script>
     let results = [];
@@ -486,6 +543,33 @@ https://linear.app</textarea>
     document.getElementById('btnBatch').addEventListener('click', () => {
       const urls = document.getElementById('urlsInput').value.split('\n').map((s) => s.trim()).filter(Boolean).slice(0, 5);
       if (urls.length) runScan(urls);
+    });
+
+    // Pro Early Access Modal + Netlify Forms AJAX Submit
+    const proModal = document.getElementById('proModal');
+    document.getElementById('btnOpenProModal').addEventListener('click', () => proModal.classList.add('open'));
+    document.getElementById('btnCloseProModal').addEventListener('click', () => proModal.classList.remove('open'));
+    proModal.addEventListener('click', (e) => { if (e.target === proModal) proModal.classList.remove('open'); });
+    document.getElementById('proForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitLead');
+      btn.disabled = true;
+      btn.textContent = 'Submitting…';
+      try {
+        const res = await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(new FormData(e.target)).toString(),
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        document.getElementById('proOkMsg').style.display = 'block';
+        btn.textContent = 'Spot Reserved';
+        e.target.reset();
+      } catch (err) {
+        alert('Submission error: ' + err.message);
+        btn.disabled = false;
+        btn.textContent = 'Request Pro Access & Free 10-Site Batch';
+      }
     });
 
     runScan(['https://www.brewwatches.com', 'https://linear.app']);

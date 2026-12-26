@@ -1,6 +1,6 @@
 # SiteGuard Public — Zero-Cold-Email Launch Posts (Reddit & X)
 
-> Replace `<YOUR_LIVE_URL>` with your deployed Netlify / Vercel URL right after deploying!
+> Replace `https://siteguard-audit.netlify.app` with your deployed Netlify / Vercel URL right after deploying!
 
 ---
 
@@ -18,7 +18,7 @@ So I built a lightweight, free live scanner (**SiteGuard**) that runs a real TLS
 - **Concurrent dead-link & broken-image check** (ignores social bot walls like Instagram 403s)
 - **AI Search (GEO) readiness** (`/llms.txt`, JSON-LD schemas, AI crawler blocks)
 
-No signup, no credit card, stateless: `<YOUR_LIVE_URL>`
+No signup, no credit card, stateless: `https://siteguard-audit.netlify.app`
 
 Would love brutal feedback from anyone managing client sites — what's the #1 check you'd want included in a monthly client care PDF?
 
@@ -30,7 +30,7 @@ Web freelancers leave $2k–$5k/mo on the table because clients don't see invisi
 
 I built a free tool that scans up to 5 client sites (live SSL expiry, security headers, dead links, TTFB, AI search readiness) and exports a white-label PDF with your agency's name on it.
 
-Try it free (no login): `<YOUR_LIVE_URL>`
+Try it free (no login): `https://siteguard-audit.netlify.app`
 
 **Tweet 2 (Reply):**
 Tested it on 10 real boutique web agencies yesterday — 4 of them had `0/100` HTTP security headers on their own sites.
